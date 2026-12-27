@@ -15,18 +15,27 @@
     <a class="skip-link" href="#main">Skip to the analysis</a>
     <a class="skip-link skip-list" href="#barrio-list">Skip to the barrio list</a>
     <header class="site-header">
-      <p class="eyebrow">City of Buenos Aires · portfolio study</p>
-      <h1>Land asking prices, barrio by barrio</h1>
+      <div>
+        <p class="eyebrow">City of Buenos Aires</p>
+        <h1>Land asking prices, barrio by barrio</h1>
+      </div>
       <p class="lede">
-        Official listing prices from 2001 to 2020, shown on the city’s barrio map.
-        Switch between nominal dollars and November 2026 dollars. Later sources stay
-        labeled and separate.
+        Official listings, 2001–2020. Nominal dollars or November 2026 dollars.
+        Later sources stay separate.
       </p>
     </header>
 
     <main id="main">
+      <section class="land-2026" id="land-2026" data-testid="land-2026" aria-labelledby="land-2026-heading">
+        <div class="land-2026-head">
+          <h2 id="land-2026-heading">2026 land figures</h2>
+          <a href="#context-heading">See sources</a>
+        </div>
+        <div id="land-2026-figures" class="land-2026-grid"></div>
+      </section>
+
       <section class="controls" aria-labelledby="controls-heading">
-        <h2 id="controls-heading">Controls</h2>
+        <h2 id="controls-heading" class="visually-hidden">Controls</h2>
         <div class="control-grid">
           <fieldset>
             <legend>Dollar basis</legend>
@@ -85,7 +94,7 @@
         <div class="map-panel">
           <div class="panel-head">
             <h2>Barrio map</h2>
-            <p>Click a barrio, or use the list. Turn on Compare barrios to add more than one, including on a phone.</p>
+            <p>The color scale stays fixed across years for the selected series.</p>
           </div>
           <div
             id="map"
@@ -93,7 +102,7 @@
             role="application"
             aria-label="Map of Buenos Aires barrios"
           ></div>
-          <div class="legend" id="legend" aria-hidden="true"></div>
+          <div class="legend" id="legend" data-testid="legend"></div>
           <label class="search-label" for="barrio-search">Find a barrio</label>
           <input id="barrio-search" data-testid="barrio-search" type="search" autocomplete="off" />
           <ul id="barrio-list" data-testid="barrio-list" class="barrio-list"></ul>
@@ -132,7 +141,7 @@
       <section class="context" aria-labelledby="context-heading">
         <h2 id="context-heading">Later sources, kept separate</h2>
         <p>
-          The official land series stops in 2020. The cards below use published figures
+          The official land series stops in 2020. These cards use published figures
           from later surveys. They are not spliced onto the official series.
         </p>
         <div id="context-cards" data-testid="context-cards" class="card-grid"></div>
@@ -143,6 +152,7 @@
         <ul>
           <li>Land figures are asking prices per square meter of lot, from the city open-data survey.</li>
           <li>Missing barrio-years stay blank. Nothing is interpolated.</li>
+          <li>The map uses one color scale for every year in the selected series.</li>
           <li>Inflation adjustment uses BLS CPI-U and a November 2026 dollar base.</li>
           <li>Apartment prices from IDECBA run through the second quarter of 2026 and measure a different product.</li>
         </ul>
