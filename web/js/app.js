@@ -1,5 +1,42 @@
-const COLORS = ["#f2e2b8", "#e2b15a", "#d06a32", "#c81d25", "#6d1016"];
-const MISSING_COLOR = "#5c564f";
+const COLORS = ["#1d2bff", "#00c2ff", "#b6ff3b", "#ffe600", "#ff2bd6"];
+const MISSING_COLOR = "#3a4168";
+const CHART_COLORS = ["#ff2bd6", "#00e7ff", "#ffe600", "#b6ff3b", "#7d8cff"];
+
+const FIGURE_LABELS = {
+  caba_listings: "CABA listings",
+  caba_mean_usd_per_m2: "CABA mean",
+  caba_change_2006_2026_pct: "CABA change, 2006–2026",
+  north_2016_usd_per_m2: "North, 2016",
+  north_2026_usd_per_m2: "North, 2026",
+  north_change_2016_2026_pct: "North change, 2016–2026",
+  south_2016_usd_per_m2: "South, 2016",
+  south_2026_usd_per_m2: "South, 2026",
+  south_change_2016_2026_pct: "South change, 2016–2026",
+  north_south_ratio_2026: "North / south ratio, 2026",
+  mean_usd_per_m2: "Mean asking price",
+  mean_lot_usd: "Mean lot price",
+  change_vs_october_2026_pct: "Change versus October 2026",
+  change_vs_january_2026_pct: "Change versus January 2026",
+  change_vs_november_2025_pct: "Change versus November 2025",
+  "2024_mean_incidencia": "2024 mean incidencia",
+  "2024_n": "2024 sample",
+  "2024_palermo": "Palermo, 2024",
+  "2024_villa_lugano": "Villa Lugano, 2024",
+  "2025_n": "2025 sample",
+  "2025_note": "2025 note",
+  "2026_mean_incidencia": "2026 mean incidencia",
+  "2026_prior_year_mean_incidencia": "Prior-year mean incidencia",
+  "2026_n": "2026 sample",
+  "2026_change_pct": "2026 change",
+  "2026_belgrano": "Belgrano, 2026",
+  "2026_recoleta": "Recoleta, 2026",
+  "2026_chacarita": "Chacarita, 2026",
+  "2026_colegiales": "Colegiales, 2026",
+  listings: "Listings",
+  barrios_with_value: "Barrios with a published value",
+  city_median_usd_per_m2_lot: "City median, USD per m² of lot",
+  city_median_incidencia: "City median incidencia",
+};
 
 const state = {
   land: null,
@@ -16,6 +53,7 @@ const state = {
   layer: null,
   priceChart: null,
   sampleChart: null,
+  breaks: [],
 };
 
 function money(value) {
@@ -25,6 +63,15 @@ function money(value) {
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(value);
+}
+
+function count(value) {
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+function percent(value) {
+  const sign = value > 0 ? "+" : "";
+  return `${sign}${value}%`;
 }
 
 function priceField() {
@@ -73,16 +120,40 @@ function currentSample(barrio) {
   return row ? row.n_listings : null;
 }
 
-function colorFor(value, values) {
+function seriesValues() {
+  if (state.series === "land") {
+    return state.land.barrios
+      .map((row) => row[priceField()])
+      .filter((value) => value !== null && value !== undefined);
+  }
+  return state.apartments.series
+    .filter(
+      (row) =>
+        row.series_id === "2_ambientes_usados" &&
+        row.barrio !== "CABA" &&
+        row.usd_per_m2 !== null
+    )
+    .map((row) => row[apartmentPriceField()]);
+}
+
+function quantile(sorted, p) {
+  if (!sorted.length) return null;
+  const index = (sorted.length - 1) * p;
+  const low = Math.floor(index);
+  const high = Math.ceil(index);
+  if (low === high) return sorted[low];
+  return sorted[low] + (sorted[high] - sorted[low]) * (index - low);
+}
+
+function fixedBreaks() {
+  const sorted = seriesValues().slice().sort((a, b) => a - b);
+  return [0.2, 0.4, 0.6, 0.8].map((p) => quantile(sorted, p));
+}
+
+function colorFor(value) {
   if (value === null || value === undefined) return MISSING_COLOR;
-  const present = values.filter((item) => item !== null && item !== undefined);
-  if (!present.length) return MISSING_COLOR;
-  const min = Math.min(...present);
-  const max = Math.max(...present);
-  if (max === min) return COLORS[2];
-  const t = (value - min) / (max - min);
-  const index = Math.min(COLORS.length - 1, Math.floor(t * COLORS.length));
-  return COLORS[index];
+  const index = state.breaks.findIndex((edge) => value <= edge);
+  return COLORS[index === -1 ? COLORS.length - 1 : index];
 }
 
 function setSelection(barrio, additive, restoreListFocus) {
@@ -97,31 +168,30 @@ function setSelection(barrio, additive, restoreListFocus) {
   render(restoreListFocus ? barrio : null);
 }
 
-function renderLegend(values) {
-  const present = values.filter((item) => item !== null);
+function renderLegend() {
   const legend = document.getElementById("legend");
-  if (!present.length) {
-    legend.innerHTML = "<span style='background:#5c564f;color:#f3eadb'>No published values</span>";
+  if (!state.breaks.length) {
+    legend.innerHTML = "<span class='light' style='background:#3a4168'>No published values</span>";
     return;
   }
-  const min = Math.min(...present);
-  const max = Math.max(...present);
+  const edges = [null, ...state.breaks, null];
   legend.innerHTML = COLORS.map((color, index) => {
-    const start = min + ((max - min) * index) / COLORS.length;
-    const dark = index >= 3 ? " dark" : "";
-    return `<span class="${dark.trim()}" style="background:${color}">${money(start)}</span>`;
-  }).join("");
+    const start = index === 0 ? "under" : money(edges[index]);
+    const end = index === COLORS.length - 1 ? "and up" : money(edges[index + 1]);
+    const label = index === 0 ? `${end} or less` : index === COLORS.length - 1 ? `${start} ${end}` : `${start}–${end}`;
+    const tone = index === 0 ? " light" : " dark";
+    return `<span class="${tone.trim()}" style="background:${color}">${label}</span>`;
+  }).join("") + `<span class="light" style="background:${MISSING_COLOR}">Missing</span>`;
 }
 
 function styleFeature(feature) {
   const barrio = feature.properties.barrio;
-  const values = state.land.barrio_catalog.map((item) => currentValue(item.id));
   const selected = state.selected.includes(barrio);
   return {
-    color: selected ? "#f0c14b" : "#1a100e",
-    weight: selected ? 3 : 1,
-    fillColor: colorFor(currentValue(barrio), values),
-    fillOpacity: 0.86,
+    color: selected ? "#ffffff" : "#05060d",
+    weight: selected ? 4 : 1,
+    fillColor: colorFor(currentValue(barrio)),
+    fillOpacity: 0.88,
   };
 }
 
@@ -158,11 +228,11 @@ function renderMap() {
       const barrio = layer.feature.properties.barrio;
       const value = currentValue(barrio);
       const sample = currentSample(barrio);
-      const sampleText = sample === null ? "" : ` · n=${sample}`;
+      const sampleText = sample === null ? "" : ` · n=${count(sample)}`;
       layer.setTooltipContent(`${barrioName(barrio)}: ${money(value)}${sampleText}`);
     });
   }
-  renderLegend(state.land.barrio_catalog.map((item) => currentValue(item.id)));
+  renderLegend();
 }
 
 function renderList(focusBarrio) {
@@ -225,6 +295,17 @@ function apartmentSeriesFor(barrio) {
     }));
 }
 
+function chartOptions() {
+  return {
+    responsive: true,
+    plugins: { legend: { labels: { color: "#f7f8ff" } } },
+    scales: {
+      x: { ticks: { color: "#c5cbe6" }, grid: { color: "#2a3358" } },
+      y: { ticks: { color: "#c5cbe6" }, grid: { color: "#2a3358" } },
+    },
+  };
+}
+
 function renderCharts() {
   const labels =
     state.series === "land"
@@ -238,7 +319,7 @@ function renderCharts() {
     return {
       label: barrio === "CABA" ? "City of Buenos Aires" : barrioName(barrio),
       data: series.map((row) => row.value),
-      borderColor: ["#c81d25", "#c8962e", "#f3eadb", "#7aa2c8", "#d06a32"][index % 5],
+      borderColor: CHART_COLORS[index % CHART_COLORS.length],
       backgroundColor: "transparent",
       spanGaps: false,
       tension: 0.15,
@@ -254,18 +335,11 @@ function renderCharts() {
   if (!hasValue) {
     state.priceChart = null;
   } else {
-  state.priceChart = new Chart(priceCanvas, {
-    type: "line",
-    data: { labels, datasets },
-    options: {
-      responsive: true,
-      plugins: { legend: { labels: { color: "#f3eadb" } } },
-      scales: {
-        x: { ticks: { color: "#d9cbb8" }, grid: { color: "#3a2a24" } },
-        y: { ticks: { color: "#d9cbb8" }, grid: { color: "#3a2a24" } },
-      },
-    },
-  });
+    state.priceChart = new Chart(priceCanvas, {
+      type: "line",
+      data: { labels, datasets },
+      options: chartOptions(),
+    });
   }
 
   const sampleCanvas = document.getElementById("sample-chart");
@@ -274,31 +348,22 @@ function renderCharts() {
     const sampleSets = selectedOrCity().map((barrio, index) => ({
       label: barrio === "CABA" ? "City listings" : `${barrioName(barrio)} listings`,
       data: landSeriesFor(barrio).map((row) => row.n),
-      backgroundColor: ["#c81d25", "#c8962e", "#f3eadb", "#7aa2c8"][index % 4],
+      backgroundColor: CHART_COLORS[index % CHART_COLORS.length],
     }));
     state.sampleChart = new Chart(sampleCanvas, {
       type: "bar",
       data: { labels: state.land.official_years, datasets: sampleSets },
-      options: {
-        responsive: true,
-        plugins: { legend: { labels: { color: "#f3eadb" } } },
-        scales: {
-          x: { ticks: { color: "#d9cbb8" }, grid: { color: "#3a2a24" } },
-          y: { ticks: { color: "#d9cbb8" }, grid: { color: "#3a2a24" } },
-        },
-      },
+      options: chartOptions(),
     });
     document.getElementById("chart-note").textContent =
       "Gaps stay empty when a barrio has no published land listings that year.";
+    sampleCanvas.hidden = false;
+    document.getElementById("sample-note").hidden = true;
   } else {
     sampleCanvas.hidden = true;
     document.getElementById("sample-note").hidden = false;
     document.getElementById("chart-note").textContent =
       "IDECBA publishes the apartment average and marks thin samples as missing. Listing counts are not in this table.";
-  }
-  if (state.series === "land") {
-    sampleCanvas.hidden = false;
-    document.getElementById("sample-note").hidden = true;
   }
 }
 
@@ -312,11 +377,14 @@ function renderSnapshot() {
       ["Year", String(state.year)],
       ["Basis", basis],
       ["Citywide mean", money(city[priceField()])],
-      ["Citywide listings", String(city.n_listings)],
+      ["Citywide listings", count(city.n_listings)],
     ];
     state.selected.forEach((barrio) => {
       const row = landRow(barrio, state.year);
-      rows.push([barrioName(barrio), row ? `${money(row[priceField()])} · n=${row.n_listings}` : "Missing"]);
+      rows.push([
+        barrioName(barrio),
+        row ? `${money(row[priceField()])} · n=${count(row.n_listings)}` : "Missing",
+      ]);
     });
     snapshot.innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
   } else {
@@ -355,7 +423,7 @@ function renderTable() {
         const sample = names
           .map((barrio) => {
             const series = landSeriesFor(barrio).find((row) => row.year === year);
-            return series && series.n !== null ? series.n : "—";
+            return series && series.n !== null ? count(series.n) : "—";
           })
           .join(" / ");
         return `<tr><td>${year}</td>${cells.join("")}<td>${sample}</td></tr>`;
@@ -381,6 +449,83 @@ function renderTable() {
   }
 }
 
+function figureLabel(key) {
+  return FIGURE_LABELS[key] || key.replaceAll("_", " ");
+}
+
+function formatFigure(key, value, real) {
+  if (typeof value !== "number") return value;
+  if (state.basis === "real" && real !== undefined) {
+    return `${money(real)} <span class="note">(${money(value)} nominal)</span>`;
+  }
+  if (key.endsWith("_pct")) return percent(value);
+  if (key.endsWith("_ratio_2026") || key.includes("ratio")) return `${value}×`;
+  if (
+    key.includes("listings") ||
+    key.endsWith("_n") ||
+    key === "listings" ||
+    key === "barrios_with_value" ||
+    key === "caba_listings"
+  ) {
+    return count(value);
+  }
+  if (key.includes("usd") || key.includes("incidencia") || key.includes("palermo") || key.includes("lugano") || key.includes("belgrano") || key.includes("recoleta") || key.includes("chacarita") || key.includes("colegiales") || key.includes("mean")) {
+    return money(value);
+  }
+  return count(value);
+}
+
+function contextById(id) {
+  return state.context.land_context.find((item) => item.id === id);
+}
+
+function shownPrice(item, key) {
+  const nominal = item.figures[key];
+  const real = item.real_figures && item.real_figures[key];
+  if (state.basis === "real" && real !== undefined) {
+    return `${money(real)}<em>${money(nominal)} nominal</em>`;
+  }
+  return money(nominal);
+}
+
+function renderLand2026() {
+  const root = document.getElementById("land-2026-figures");
+  const tejido = contextById("tejido_urbano_2026");
+  const properati = contextById("properati_2026_11");
+  const fmv = contextById("fmv_brokers_2026_12");
+  const reporte = contextById("reporte_inmobiliario_incidencia");
+  root.innerHTML = [
+    {
+      source: "Tejido Urbano, January 2026",
+      value: shownPrice(tejido, "caba_mean_usd_per_m2"),
+      unit: "City mean, USD per m² of land",
+    },
+    {
+      source: "Properati, November 2026",
+      value: shownPrice(properati, "mean_usd_per_m2"),
+      unit: "City mean, USD per m² of land",
+    },
+    {
+      source: "FMV Brokers, December 2026",
+      value: shownPrice(fmv, "city_median_usd_per_m2_lot"),
+      unit: "City median, USD per m² of lot",
+    },
+    {
+      source: "Reporte Inmobiliario, June 2026",
+      value: shownPrice(reporte, "2026_mean_incidencia"),
+      unit: "City mean incidencia, USD per m² vendible",
+    },
+  ]
+    .map(
+      (card) => `<article class="land-2026-card">
+        <span>${card.source}</span>
+        <strong>${card.value}</strong>
+        <em>${card.unit}</em>
+      </article>`
+    )
+    .join("");
+}
+
 function renderContext() {
   const root = document.getElementById("context-cards");
   root.innerHTML = state.context.land_context
@@ -388,22 +533,20 @@ function renderContext() {
       const figures = Object.entries(item.figures)
         .map(([key, value]) => {
           const real = item.real_figures && item.real_figures[key];
-          const shown =
-            state.basis === "real" && real !== undefined
-              ? `${money(real)} <span class="note">(${money(value)} nominal)</span>`
-              : typeof value === "number"
-                ? String(value)
-                : value;
-          return `<li><strong>${key.replaceAll("_", " ")}</strong>: ${shown}</li>`;
+          return `<li><strong>${figureLabel(key)}</strong>: ${formatFigure(key, value, real)}</li>`;
         })
         .join("");
+      const links = (item.urls || [])
+        .map((url) => `<a href="${url}">${url}</a>`)
+        .join("<br />");
       return `<article class="context-card">
         <h3>${item.source}</h3>
-        <p>${item.date}. ${item.unit}.</p>
+        <p>${item.date}. ${item.unit.replaceAll("m2", "m²")}.</p>
         <p>${item.methodology}</p>
         <ul>${figures}</ul>
         <p>${item.limitations}</p>
         <p>${item.cpi_label || ""}</p>
+        <p>${links}</p>
       </article>`;
     })
     .join("");
@@ -441,7 +584,9 @@ function syncControls() {
 }
 
 function render(focusBarrio) {
+  state.breaks = fixedBreaks();
   syncControls();
+  renderLand2026();
   renderMap();
   renderList(focusBarrio);
   renderCharts();
