@@ -1,0 +1,9 @@
+Series: CUUR0000SA0
+Title: CPI-U, All items in U.S. city average, all urban consumers, not seasonally adjusted
+Publisher: U.S. Bureau of Labor Statistics
+Base period of the index: 1982-84=100
+API: https://api.bls.gov/publicAPI/v2/timeseries/data/
+Retrieved: 2026-12-27
+Coverage in this snapshot: monthly values and annual averages (period M13) from 2001 through November 2026.
+October 2025 is unpublished (BLS footnote X: data unavailable due to the 2025 lapse in appropriations). The October 2025 value is stored as "-" and is not imputed.
+The latest published monthly observation at retrieval was November 2026 = 336.040. December 2026 and the 2026 annual average were not yet published.

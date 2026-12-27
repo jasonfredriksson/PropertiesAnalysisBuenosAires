@@ -1,0 +1,14 @@
+Dataset: Terrenos: Valor de Oferta
+Publisher: Gobierno de la Ciudad Autónoma de Buenos Aires, Subsecretaría de Planeamiento Urbano / DG Antropología Urbana
+Catalog: https://data.buenosaires.gob.ar/dataset/terrenos-valor-oferta
+License of the source data: CC-BY-2.5-AR
+Retrieved: 2026-12-27
+
+Terrenos-en-venta-2019.csv
+https://cdn.buenosaires.gob.ar/datosabiertos/datasets/secretaria-de-desarrollo-urbano/terrenos-valor-oferta/Terrenos-en-venta-2019.csv
+
+Terrenos-en-venta-2020.csv
+https://cdn.buenosaires.gob.ar/datosabiertos/datasets/secretaria-de-desarrollo-urbano/terrenos-valor-oferta/Terrenos-en-venta-2020.csv
+
+The catalog lists annual land asking-price files through 2020. Direct checks of the same CDN paths for 2021-2026 returned HTTP 404.
+The 2019 and 2020 catalog blurbs reuse apartment-survey wording; the downloaded files are land listings (2019 TIPO=TERRENO; 2020 fields DOLARM2 and lot size in PROPIEDADS).
