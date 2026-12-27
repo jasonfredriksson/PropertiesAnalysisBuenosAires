@@ -39,7 +39,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The suite checks desktop and a mobile viewport, barrio selection, comparison, the inflation switch, apartment context, keyboard selection, and missing values.
+The suite checks desktop and a mobile viewport, barrio selection, comparison, the inflation switch, apartment context, keyboard selection, missing values, formatted 2026 source cards, and a map legend that stays fixed when the year changes.
 
 ## CI
 

@@ -28,7 +28,7 @@ python3 -m http.server 4173 --directory web
 
 Open http://127.0.0.1:4173
 
-The app shows official barrio boundaries, lets a visitor select or compare barrios, and switches between nominal USD and inflation-adjusted USD. Missing values stay missing.
+The app shows official barrio boundaries, lets a visitor select or compare barrios, and switches between nominal USD and inflation-adjusted USD. Missing values stay missing. The map uses one color scale across years, and the 2026 land figures are shown at the top of the page.
 
 Playwright checks:
 

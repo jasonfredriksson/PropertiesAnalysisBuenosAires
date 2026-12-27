@@ -10,7 +10,8 @@ The web app is a static site in `web/`. It reads JSON exported from the existing
 - Switches between nominal USD and November 2026 dollars
 - Leaves missing barrio-years blank
 - Shows a separate apartment series from IDECBA through 2026 Q2
-- Shows later land and incidencia figures as labeled context cards
+- Keeps one map color scale for every year in the selected series, so barrio colors can be compared across years
+- Shows later 2026 land figures in a strip at the top, then as labeled context cards with formatted prices, percentages, and counts
 
 ## Build the data files
 
