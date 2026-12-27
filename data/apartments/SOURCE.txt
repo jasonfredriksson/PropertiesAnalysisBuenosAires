@@ -1,0 +1,16 @@
+Publisher: Instituto de Estadística y Censos de la Ciudad Autónoma de Buenos Aires (IDECBA)
+Catalog: https://www.estadisticaciudad.gob.ar/eyc/categoria-banco-datos/ventas/
+Retrieved: 2026-12-27
+License: official city statistics published for public download. Attribute IDECBA / GCBA.
+
+MI_DVP_AX03.xlsx
+Precio promedio de publicación del metro cuadrado (USD) de departamentos en venta de 2 ambientes usados por barrio.
+Coverage in the downloaded file: 4th quarter 2006 through 2nd quarter 2026.
+URL: https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/01/MI_DVP_AX03.xlsx
+Banco de datos page: https://www.estadisticaciudad.gob.ar/eyc/banco-datos/precio-promedio-de-publicacion-del-metro-cuadrado-dolares-de-departamentos-en-venta-de-2-ambientes-usados-por-barrio-ciudad-de-buenos-aires-4to-trimestre-de-2006-2do-trimestre-de-2024/
+
+MI_DVP_AX04.xlsx
+Same series for 3 ambientes usados.
+URL: https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/01/MI_DVP_AX04.xlsx
+
+These are apartment asking prices, not land prices. Missing barrio-quarters are published as "///" and stay missing.

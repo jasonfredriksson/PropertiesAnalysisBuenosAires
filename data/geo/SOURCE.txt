@@ -1,0 +1,8 @@
+Dataset: Barrios
+Publisher: Gobierno de la Ciudad Autónoma de Buenos Aires
+Catalog: https://data.buenosaires.gob.ar/dataset/barrios
+File: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/barrios/barrios.geojson
+License: CC-BY-2.5-AR
+Retrieved: 2026-12-27
+Local copy: data/geo/barrios.geojson
+Notes: Official CABA barrio boundaries, 48 polygons. Unused attributes were dropped; geometry and barrio/comuna names are unchanged.
