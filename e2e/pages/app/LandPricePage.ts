@@ -54,6 +54,14 @@ export class LandPricePage extends BasePage {
     return this.healablePage.getByTestId('context-cards');
   }
 
+  get land2026() {
+    return this.healablePage.getByTestId('land-2026');
+  }
+
+  get legend() {
+    return this.healablePage.getByTestId('legend');
+  }
+
   async open() {
     await this.navigateTo('/');
     await this.page.getByTestId('barrio-list').waitFor({ state: 'visible' });

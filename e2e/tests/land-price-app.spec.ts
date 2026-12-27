@@ -9,8 +9,33 @@ test.describe('Buenos Aires land price app', () => {
     await expect(await app.heading.resolved()).toBeVisible();
     await expect(await app.snapshot.resolved()).toContainText('Official land asking price');
     await expect(await app.snapshot.resolved()).toContainText('2020');
-    await expect(await app.snapshot.resolved()).toContainText('10301');
+    await expect(await app.snapshot.resolved()).toContainText('10,301');
     await expect(healablePage.page.getByTestId('year-slider')).toHaveAttribute('max', '2020');
+  });
+
+  test('2026 land figures are visible with formatted source cards', async ({ healablePage }) => {
+    const app = new LandPricePage(healablePage);
+    await app.open();
+
+    await expect(await app.land2026.resolved()).toContainText('Tejido Urbano, January 2026');
+    await expect(await app.land2026.resolved()).toContainText('$2,409');
+    await expect(await app.land2026.resolved()).toContainText('Properati, November 2026');
+    await expect(await app.land2026.resolved()).toContainText('$1,496');
+    await expect(await app.contextCards.resolved()).toContainText('CABA mean');
+    await expect(await app.contextCards.resolved()).toContainText('2,520');
+    await expect(await app.contextCards.resolved()).toContainText('+117%');
+    await expect(await app.contextCards.resolved()).not.toContainText('caba_mean_usd_per_m2');
+  });
+
+  test('the map color scale stays fixed when the year changes', async ({ healablePage }) => {
+    const app = new LandPricePage(healablePage);
+    await app.open();
+    const legend2020 = await (await app.legend.resolved()).innerText();
+    await app.setYear(2001);
+    const legend2001 = await (await app.legend.resolved()).innerText();
+    expect(legend2001).toEqual(legend2020);
+    await expect(await app.legend.resolved()).toContainText('$');
+    await expect(await app.legend.resolved()).toContainText('Missing');
   });
 
   test('selecting a barrio updates the charts and comparison table', async ({ healablePage }) => {
