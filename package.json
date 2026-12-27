@@ -1,0 +1,17 @@
+{
+  "name": "ba-land-price-app",
+  "private": true,
+  "description": "Interactive Buenos Aires land price map and Playwright checks",
+  "scripts": {
+    "export-data": "PYTHONPATH=src python3 -m ba_land_prices.web_export",
+    "serve": "python3 -m http.server 4173 --directory web",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "playwright-self-healing": "1.0.0",
+    "typescript": "^5.9.3"
+  }
+}

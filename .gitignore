@@ -4,3 +4,10 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+node_modules/
+playwright-report/
+test-results/
+.healing-data/
+
+# Self-healing test snapshots
+.healing-data/
