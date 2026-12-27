@@ -1,0 +1,122 @@
+{
+  "notes": "Published figures transcribed from the cited pages. Chart-only values were not estimated.",
+  "land_context": [
+    {
+      "id": "tejido_urbano_2026",
+      "source": "Fundación Tejido Urbano",
+      "urls": [
+        "https://tejidourbano.org.ar/informes/la-brecha-de-valor-del-suelo-entre-la-ciudad-de-buenos-aires-y-el-conurbano-se-duplico-en-los-ultimos-20-anos/",
+        "https://tejidourbano.org.ar/wp-content/uploads/2026/04/83.-LA-BRECHA-DE-VALOR-DEL-SUELO-1.pdf",
+        "https://tejidourbano.org.ar/informes/radiografia-de-la-brecha-del-valor-del-suelo-entre-el-norte-y-el-sur-de-la-ciudad/",
+        "https://tejidourbano.org.ar/tejido/cuanto-subio-el-metro-cuadrado-en-caba-en-los-ultimos-diez-anos-y-que-paso-con-la-brecha-de-precios-entre-norte-y-sur-tejido-en-max-radio/"
+      ],
+      "date": "January 2026 survey; reports published April-June 2026",
+      "geography": "CABA, with north and south zone averages",
+      "by_barrio": false,
+      "unit": "USD per m2 of land, asking prices",
+      "methodology": "January 2026 listing survey of urban land offers, same broad method as the 2006 GCBA metropolitan survey. Zone averages for north and south are published in the June 2026 note. Barrio choropleth values appear on maps and were not transcribed from charts.",
+      "figures": {
+        "caba_listings": 2520,
+        "caba_mean_usd_per_m2": 2409,
+        "caba_change_2006_2026_pct": 117,
+        "north_2016_usd_per_m2": 2269,
+        "north_2026_usd_per_m2": 3587,
+        "north_change_2016_2026_pct": 58,
+        "south_2016_usd_per_m2": 1426,
+        "south_2026_usd_per_m2": 1520,
+        "south_change_2016_2026_pct": 7,
+        "north_south_ratio_2026": 2.4
+      },
+      "cpi": {"year": 2026, "period": "M01", "label": "January 2026"},
+      "limitations": "Different survey window and sample from the official 2001-2020 city files. Not spliced onto that series. Listing-level ZonaProp extract on the public uMap was not copied."
+    },
+    {
+      "id": "properati_2026_11",
+      "source": "Properati",
+      "urls": [
+        "https://www.properati.com.ar/s/capital-federal/terreno/venta"
+      ],
+      "date": "November 2026",
+      "geography": "CABA citywide",
+      "by_barrio": false,
+      "unit": "USD per m2 of land, mean asking price",
+      "methodology": "Published portal summary of terrenos en venta in Capital Federal. Individual listings were not scraped.",
+      "figures": {
+        "mean_usd_per_m2": 1496,
+        "mean_lot_usd": 425000,
+        "change_vs_october_2026_pct": 1.3,
+        "change_vs_january_2026_pct": 1.6,
+        "change_vs_november_2025_pct": 1.1
+      },
+      "cpi": {"year": 2026, "period": "M11", "label": "November 2026"},
+      "limitations": "Portal aggregate, not the official city survey. Terms prohibit automated extraction of listings. Citywide only."
+    },
+    {
+      "id": "reporte_inmobiliario_incidencia",
+      "source": "Reporte Inmobiliario, as reported by Forbes Argentina and BAE Negocios",
+      "urls": [
+        "https://www.forbesargentina.com/negocios/la-paradoja-real-estate-construir-mas-caro-pero-terrenos-siguen-perdiendo-valor-n92796",
+        "https://www.reporteinmobiliario.com/article5651-relevamiento-terrenos-edificables-caba-2025",
+        "https://www.baenegocios.com/deportes/El-valor-de-la-tierra-en-la-Ciudad-de-Buenos-Aires-tuvo-una-caida-de-casi-5-en-el-ultimo-ano-20240411-0063.html",
+        "https://www.reporteinmobiliario.com/article5443-relevamiento-terrenos-edificables-en-bs-as-2024"
+      ],
+      "date": "Annual surveys 2024, 2025, and June 2026",
+      "geography": "CABA; selected barrio figures published in the press",
+      "by_barrio": "partial",
+      "unit": "USD per m2 vendible (incidencia), not USD per m2 of lot",
+      "methodology": "Annual survey of lots with more than 800 m2 of buildable area. Full barrio tables and listing sheets are sold by Reporte Inmobiliario and were not purchased.",
+      "figures": {
+        "2024_mean_incidencia": 482,
+        "2024_n": 979,
+        "2024_palermo": 820,
+        "2024_villa_lugano": 217,
+        "2025_n": 922,
+        "2025_note": "Published summary says values stabilized versus the prior year; a citywide incidencia figure was not stated in the free article text.",
+        "2026_mean_incidencia": 471,
+        "2026_prior_year_mean_incidencia": 491,
+        "2026_n": 890,
+        "2026_change_pct": -4.1,
+        "2026_belgrano": 758,
+        "2026_recoleta": 748,
+        "2026_chacarita": 622,
+        "2026_colegiales": 574
+      },
+      "cpi": {"year": 2026, "period": "M06", "label": "June 2026"},
+      "limitations": "Incidencia is not comparable with land USD/m2. Paid microdata were not used."
+    },
+    {
+      "id": "fmv_brokers_2026_12",
+      "source": "FMV Brokers",
+      "urls": [
+        "https://www.fmvbrokers.com.ar/valor-del-terreno-en-caba"
+      ],
+      "date": "December 2026",
+      "geography": "CABA citywide published headlines",
+      "by_barrio": false,
+      "unit": "USD per m2 of lot, median asking price",
+      "methodology": "Broker monthly survey of published land listings, lots 80-2,000 m2. The page also publishes barrio ranges. Those ranges were not copied into this repository because the site states all rights reserved.",
+      "figures": {
+        "listings": 4711,
+        "barrios_with_value": 44,
+        "city_median_usd_per_m2_lot": 1650,
+        "city_median_incidencia": 400
+      },
+      "cpi": {"year": 2026, "period": "M11", "label": "November 2026, latest published CPI-U; December 2026 CPI-U was not yet published"},
+      "limitations": "December 2026 CPI-U was unpublished at retrieval, so a December deflator is not applied. Headline figures only."
+    }
+  ],
+  "apartment_citywide_q2_2026": {
+    "source": "IDECBA Informe de Resultados 2052",
+    "url": "https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/08/ir_2026_2052.pdf",
+    "date": "2nd quarter 2026, provisional, published August 2026",
+    "unit": "USD per m2 of apartment, asking price",
+    "figures": {
+      "used_1_ambiente": 2561,
+      "used_2_ambientes": 2343,
+      "used_3_ambientes": 2160,
+      "new_1_ambiente": 3105,
+      "new_2_ambientes": 3215,
+      "new_3_ambientes": 3349
+    }
+  }
+}

@@ -12,11 +12,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install Python dependencies
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
-      - name: Run tests
+      - name: Run Python tests
         run: pytest -q
       - name: Run updated analysis
         run: PYTHONPATH=src python -m ba_land_prices
+      - name: Export web data
+        run: PYTHONPATH=src python -m ba_land_prices.web_export
       - name: Execute updated notebook
         run: PYTHONPATH=src python -m nbconvert --to notebook --execute notebooks/updated_land_price_analysis.ipynb --output /tmp/updated_land_price_analysis.ipynb
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Typecheck Playwright suite
+        run: npx tsc --noEmit
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests
+        run: npx playwright test

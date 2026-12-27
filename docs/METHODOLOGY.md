@@ -1,10 +1,10 @@
 # Methodology
 
-## What the updated analysis measures
+## What the analysis measures
 
-The series is the **asking price of land for sale** in the Autonomous City of Buenos Aires, in US dollars per square meter. It is not a closed-sale price index and not an apartment price index.
+The main series is the **asking price of land for sale** in the Autonomous City of Buenos Aires, in US dollars per square meter of lot. It is not a closed-sale price index and not an apartment price index.
 
-Jason's original notebook asked whether USD land prices rose despite Argentina's crises. The updated analysis keeps that question and adds US CPI-U inflation.
+Jason's original notebook asked whether USD land prices rose despite Argentina's crises. The updated analysis keeps that question and adds US CPI-U inflation. The web app shows the same official series on a barrio map.
 
 ## Units and currency
 
@@ -29,20 +29,31 @@ Annual averages are used because each land file is a yearly survey. Many 2001-20
 
 No CPI month is filled in. October 2025 remains missing.
 
+Apartment context uses a quarter deflator: the average of the three monthly CPI-U values in that quarter, and only when all three months are published. The fourth quarter of 2025 has no real apartment value because October 2025 CPI-U is unpublished.
+
+Later land-context figures use the CPI-U month that matches the published survey date when that month exists. December 2026 figures stay nominal because December 2026 CPI-U was unpublished.
+
 ## Sample construction
 
-- Year comes from the official yearly file, not from a reconstructed date. Several files have missing or off-year dates:
-  - 2014 dates that are present fall in February 2015; 549 rows have an empty date
-  - 2015 has no date column
-  - 2016 has 1,118 empty date cells and some January 2017 dates
-  - 2018 has no date column
-  - 2019 has several exchange-rate values, which indicates more than one collection window
-  - 2020 has a quarter field; most rows are marked second quarter
+- Year comes from the official yearly file, not from a reconstructed date.
 - A row is kept when the published USD/m² value is present and greater than zero.
 - Rows with a missing barrio stay in the citywide series.
 - 2019 rental rows (`OPERACION=ALQ`, 4 rows) are excluded.
 - 2014 is included. Jason's original notebook cleaned the 2014 file and then left it out of the concatenated table.
 - No missing year is interpolated. Official land files exist for every year from 2001 through 2020.
+- The web app does not invent 2021-2026 official land values.
+
+## Map aggregation
+
+The map uses the 48 official barrio polygons. The land pipeline keeps published labels. For the map only:
+
+- encoding variants of Núñez are mapped to `NUÑEZ`
+- `POMPEYA` is mapped to `NUEVA POMPEYA`
+- `VERSAILLES` is mapped to `VERSALLES`
+- `VILLA GENERAL MITRE` is mapped to `VILLA GRAL. MITRE`
+- 2019-2020 split labels (`BARRACAS ESTE/OESTE`, `FLORES NORTE/SUR`, `VILLA DEVOTO NORTE/SUR`) are combined into the parent barrio
+
+The exported `pipeline_barrios` table keeps the original analysis labels so the published yearly analysis can still be checked.
 
 ## Comparability notes
 
@@ -51,12 +62,20 @@ The official files are one catalog series, but they are not identical surveys:
 | Years | What the file contains | Comparability note |
 | --- | --- | --- |
 | 2001-2018 | Yearly listing extracts already used by Jason | December survey description; schemas change over time |
-| 2019 | 5,006 land rows, 5,002 sales | Larger annual extract; barrio names split some older barrios, e.g. Barracas Este/Oeste |
+| 2019 | 5,006 land rows, 5,002 sales | Larger annual extract; barrio names split some older barrios |
 | 2020 | 10,301 land rows with quarter | Much larger sample; no coordinates; most rows marked second quarter |
 
-Citywide means and medians are unweighted listing averages. They are not mix-adjusted for barrio, lot size, or zoning. A change in sample composition can move the citywide average even if like-for-like prices did not.
+Citywide means and medians are unweighted listing averages. They are not mix-adjusted for barrio, lot size, or zoning.
 
-The 2018 mean is higher than 2017 and 2019-2020. The 2018 file has 902 listings, fewer than neighboring years, and the catalog describes it as a December 2018 survey. That jump is reported as published; it is not smoothed.
+Later sources measure different objects:
+
+- Tejido Urbano 2026: land asking prices, January survey, city and zone averages
+- Properati November 2026: portal mean land asking price, citywide
+- Reporte Inmobiliario: incidencia, USD per sellable m², lots with more than 800 m² buildable
+- IDECBA: apartment asking prices by barrio
+- FMV Brokers: median asking price per m² of lot, December 2026 headlines only
+
+These series are displayed beside the official land series. They are not joined into one continuous index.
 
 ## Original analysis preserved
 
@@ -64,4 +83,4 @@ The 2018 mean is higher than 2017 and 2019-2020. The 2018 file has 902 listings,
 - Original CSVs remain at the repository root
 - Original README text is copied to `docs/original-README.md`
 
-The original notebook used Python 3.6, `%matplotlib notebook`, and a strict `dropna()` that removed rows with any empty field. The updated analysis is a separate, current-Python pipeline.
+The original notebook used Python 3.6, `%matplotlib notebook`, and a strict `dropna()` that removed rows with any empty field. The updated analysis is a separate, current-Python pipeline. The web app reads that pipeline.
