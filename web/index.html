@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buenos Aires land asking prices</title>
+    <meta
+      name="description"
+      content="Interactive map of official Buenos Aires land asking prices, 2001-2020, with US CPI adjustment and later context series."
+    />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the analysis</a>
+    <a class="skip-link skip-list" href="#barrio-list">Skip to the barrio list</a>
+    <header class="site-header">
+      <p class="eyebrow">City of Buenos Aires · portfolio study</p>
+      <h1>Land asking prices, barrio by barrio</h1>
+      <p class="lede">
+        Official listing prices from 2001 to 2020, shown on the city’s barrio map.
+        Switch between nominal dollars and November 2026 dollars. Later sources stay
+        labeled and separate.
+      </p>
+    </header>
+
+    <main id="main">
+      <section class="controls" aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Controls</h2>
+        <div class="control-grid">
+          <fieldset>
+            <legend>Dollar basis</legend>
+            <label>
+              <input type="radio" name="dollar-basis" value="nominal" checked data-testid="basis-nominal" />
+              Nominal USD
+            </label>
+            <label>
+              <input type="radio" name="dollar-basis" value="real" data-testid="basis-real" />
+              Inflation-adjusted USD
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Map series</legend>
+            <label>
+              <input type="radio" name="map-series" value="land" checked data-testid="series-land" />
+              Land, official 2001-2020
+            </label>
+            <label>
+              <input type="radio" name="map-series" value="apartments" data-testid="series-apartments" />
+              Apartments, IDECBA context
+            </label>
+          </fieldset>
+          <div class="year-control">
+            <label for="year-slider">Year <span id="year-label">2020</span></label>
+            <input
+              id="year-slider"
+              data-testid="year-slider"
+              type="range"
+              min="2001"
+              max="2020"
+              value="2020"
+            />
+            <p id="year-note" class="note">Official land files end in 2020. Later years are not filled in.</p>
+          </div>
+          <div class="quarter-control" hidden>
+            <label for="quarter-select">Apartment quarter</label>
+            <select id="quarter-select" data-testid="quarter-select"></select>
+          </div>
+        </div>
+        <div class="selection-bar">
+          <p id="selection-status" data-testid="selection-status" aria-live="polite">
+            No barrio selected. Showing the citywide land series.
+          </p>
+          <div class="selection-actions">
+            <label class="compare-toggle">
+              <input type="checkbox" id="compare-mode" data-testid="compare-mode" />
+              Compare barrios
+            </label>
+            <button type="button" id="clear-selection" data-testid="clear-selection">Clear selection</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="map-panel">
+          <div class="panel-head">
+            <h2>Barrio map</h2>
+            <p>Click a barrio, or use the list. Turn on Compare barrios to add more than one, including on a phone.</p>
+          </div>
+          <div
+            id="map"
+            data-testid="map"
+            role="application"
+            aria-label="Map of Buenos Aires barrios"
+          ></div>
+          <div class="legend" id="legend" aria-hidden="true"></div>
+          <label class="search-label" for="barrio-search">Find a barrio</label>
+          <input id="barrio-search" data-testid="barrio-search" type="search" autocomplete="off" />
+          <ul id="barrio-list" data-testid="barrio-list" class="barrio-list"></ul>
+        </div>
+
+        <div class="charts-panel">
+          <article class="stat-card" aria-labelledby="stat-heading">
+            <h2 id="stat-heading">Selected snapshot</h2>
+            <dl id="snapshot" data-testid="snapshot"></dl>
+          </article>
+          <article>
+            <h2>Price over time</h2>
+            <canvas id="price-chart" data-testid="price-chart" aria-label="Price chart"></canvas>
+            <p class="note" id="chart-empty" data-testid="chart-empty" hidden>No published values for this selection.</p>
+            <p class="note" id="chart-note"></p>
+          </article>
+          <article>
+            <h2>Sample size</h2>
+            <canvas id="sample-chart" data-testid="sample-chart" aria-label="Sample size chart"></canvas>
+            <p class="note" id="sample-note" data-testid="sample-note" hidden>
+              Listing counts are not published in this IDECBA apartment table.
+            </p>
+          </article>
+          <article>
+            <h2>Comparison table</h2>
+            <div class="table-wrap">
+              <table id="compare-table" data-testid="compare-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="context" aria-labelledby="context-heading">
+        <h2 id="context-heading">Later sources, kept separate</h2>
+        <p>
+          The official land series stops in 2020. The cards below use published figures
+          from later surveys. They are not spliced onto the official series.
+        </p>
+        <div id="context-cards" data-testid="context-cards" class="card-grid"></div>
+      </section>
+
+      <section class="notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">How to read the numbers</h2>
+        <ul>
+          <li>Land figures are asking prices per square meter of lot, from the city open-data survey.</li>
+          <li>Missing barrio-years stay blank. Nothing is interpolated.</li>
+          <li>Inflation adjustment uses BLS CPI-U and a November 2026 dollar base.</li>
+          <li>Apartment prices from IDECBA run through the second quarter of 2026 and measure a different product.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Original analysis by Jason Fredriksson. Official land data: Gobierno de la Ciudad de Buenos Aires.
+        Boundaries: Buenos Aires Data, CC-BY-2.5-AR. CPI-U: U.S. Bureau of Labor Statistics.
+      </p>
+    </footer>
+
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/chartjs/chart.umd.min.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
